@@ -337,7 +337,7 @@ export function buildDirectory(seed = 1214): StaffMember[] {
   let slot = 0;
 
   const add = (
-    p: Omit<StaffMember, 'upn' | 'slot' | 'home' | 'workDevice' | 'phone'> & {
+    p: Omit<StaffMember, 'upn' | 'name' | 'slot' | 'home' | 'workDevice' | 'phone'> & {
       first: string;
       last: string;
       homeAt?: PlaceKey;
@@ -367,13 +367,12 @@ export function buildDirectory(seed = 1214): StaffMember[] {
     slot++;
   };
 
-  // Remote team members live in Raleigh, Atlanta, Columbia and Richmond.
+  // The fixed cast first, so their account names are stable.
   for (const c of CAST) {
     add({
       first: c.first,
       last: c.last,
       homeAt: c.home,
-      name: '',
       title: c.title,
       dept: c.dept,
       location: c.location,
