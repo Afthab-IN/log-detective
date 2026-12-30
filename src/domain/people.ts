@@ -1,4 +1,4 @@
-/** Cedarline Health's directory: 162 fictional staff plus a vendor account, generated deterministically. */
+/** Cedarline Health's directory: 162 fictional staff plus a vendor account, built the same way from a fixed seed every time. */
 import { CLINICS, REMOTE_PLACES, type PlaceKey } from './network';
 import { createRng } from './prng';
 import type { Person } from './types';
