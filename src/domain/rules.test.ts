@@ -7,6 +7,7 @@ import {
   parseThreshold,
   ruleTemplate,
   thresholdLabel,
+  thresholdWords,
 } from './rules';
 import { DAY, HOUR, MINUTE } from './time';
 
@@ -177,6 +178,11 @@ describe('thresholds', () => {
     expect(thresholdLabel({ fn: 'distinct', field: 'user', op: '>=', value: 10 })).toBe(
       'distinct(user) >= 10',
     );
+    expect(thresholdWords({ fn: 'count', op: '>=', value: 5 })).toBe('5 or more matching events');
+    expect(thresholdWords({ fn: 'count', op: '>', value: 5 })).toBe('more than 5 matching events');
+    expect(thresholdWords({ fn: 'distinct', field: 'object', op: '=', value: 3 })).toBe(
+      'exactly 3 different object values',
+    );
   });
 });
 
@@ -195,7 +201,9 @@ describe('built-in rules', () => {
     const rules = BUILTIN_RULES.map((s) => ok(s).rule);
     expect(new Set(rules.map((r) => r.kind))).toEqual(new Set(['single', 'threshold', 'sequence', 'travel']));
     for (const r of rules) expect(explainRule(r).length).toBeGreaterThan(20);
-    expect(explainRule(rules[0]!)).toBe('Fires when distinct(user) >= 10 within 30m, per ip.');
+    expect(explainRule(rules[0]!)).toBe(
+      'Fires when 10 or more different user values turn up within 30m for the same ip.',
+    );
     expect(rules.find((r) => r.id === 'LD-011')?.suppress).toBe(3 * DAY);
   });
 

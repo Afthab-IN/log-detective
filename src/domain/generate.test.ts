@@ -43,7 +43,7 @@ describe('the directory', () => {
   });
 });
 
-describe('the generated logs', () => {
+describe('the seeded logs', () => {
   it('hold about 20,000 events across all five sources over 14 days', () => {
     expect(ds.events.length).toBeGreaterThan(19_000);
     expect(ds.events.length).toBeLessThan(21_000);

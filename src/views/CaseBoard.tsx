@@ -18,6 +18,12 @@ const SEV_WORD: Record<Severity, string> = {
   low: 'Low',
 };
 
+function closedLine(n: number): string {
+  if (n === 0) return 'None are closed yet.';
+  if (n === 1) return 'One is closed.';
+  return `${n} are closed.`;
+}
+
 function StartHere({ onHide, worst }: { onHide: () => void; worst?: string }) {
   return (
     <section className="folder start-here" aria-labelledby="start-here-title">
@@ -91,7 +97,7 @@ export function CaseBoard() {
         <p className="lede">
           {meta?.count.toLocaleString('en-US')} log events from five sources over fourteen days. {enabled}{' '}
           detection rules ran in a background worker in {Math.max(1, Math.round(detectMs))} ms and raised{' '}
-          {stats.total} alerts. {stats.closedTruePositive + stats.closedNoise} are closed.
+          {stats.total} alerts. {closedLine(stats.closedTruePositive + stats.closedNoise)}
         </p>
         {settings.startHereHidden && (
           <p>
@@ -220,7 +226,7 @@ export function CaseBoard() {
               severity: a.severity,
               label: `${a.title}: ${nameOf(a.key)}`,
             }))}
-            height={140}
+            height={130}
           />
         ) : (
           <div className="skeleton chart" aria-hidden="true" />

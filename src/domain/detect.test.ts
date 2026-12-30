@@ -270,7 +270,7 @@ describe('alerts and deduplication', () => {
 
   it('gives stable ids that depend on rule, key and first event', () => {
     expect(alertId('LD-001', '203.0.113.77', 5)).toBe(alertId('LD-001', '203.0.113.77', 5));
-    expect(alertId('LD-001', '203.0.113.77', 5)).toMatch(/^AL-[0-9A-Z]{6}$/);
+    expect(alertId('LD-001', '203.0.113.77', 5)).toMatch(/^AL-[0-9A-HJKMNP-TV-Z]{6}$/);
     expect(alertId('LD-001', '203.0.113.77', 5)).not.toBe(alertId('LD-002', '203.0.113.77', 5));
     expect(alertId('LD-001', '203.0.113.77', 5)).not.toBe(alertId('LD-001', '203.0.113.77', 6));
   });

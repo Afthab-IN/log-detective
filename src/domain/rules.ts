@@ -321,17 +321,25 @@ export function parseRule(source: string): RuleParseResult {
 }
 
 /** One-line plain-English description of what a rule looks for. */
+/** The threshold in words: "10 or more different user values", "more than 5 matching events". */
+export function thresholdWords(t: Threshold): string {
+  const n =
+    t.op === '>=' ? `${t.value} or more` : t.op === '>' ? `more than ${t.value}` : `exactly ${t.value}`;
+  return t.fn === 'count' ? `${n} matching events` : `${n} different ${t.field} values`;
+}
+
+/** One plain sentence saying when the rule fires, for the editor and the case file. */
 export function explainRule(rule: Rule): string {
-  const per = `per ${rule.groupBy}`;
+  const same = `for the same ${rule.groupBy}`;
   switch (rule.kind) {
     case 'single':
-      return `Every event matching the query raises a hit, grouped ${per}.`;
+      return `Fires on every matching event. Hits ${same} are merged into one alert.`;
     case 'threshold':
-      return `Fires when ${thresholdLabel(rule.threshold as Threshold)} within ${durationLabel(rule.window)}, ${per}.`;
+      return `Fires when ${thresholdWords(rule.threshold as Threshold)} turn up within ${durationLabel(rule.window)} ${same}.`;
     case 'sequence':
-      return `${rule.threshold ? `When ${thresholdLabel(rule.threshold)} within ${durationLabel(rule.window)}` : 'When a matching event'} is followed by a 'then' event for the same ${rule.groupBy} within ${durationLabel(rule.within ?? 0)}.`;
+      return `Fires when ${rule.threshold ? `${thresholdWords(rule.threshold)} within ${durationLabel(rule.window)} are` : 'a matching event is'} followed by a 'then' event ${same} within ${durationLabel(rule.within ?? 0)}.`;
     case 'travel':
-      return `Compares consecutive matching events ${per}: fires when two places at least ${rule.minDistanceKm} km apart would need more than ${rule.maxSpeedKmh} km/h.`;
+      return `Compares each matching event with the one before it ${same}. Fires when two places at least ${rule.minDistanceKm} km apart would need more than ${rule.maxSpeedKmh} km/h.`;
   }
 }
 

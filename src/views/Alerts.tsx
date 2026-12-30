@@ -1,5 +1,5 @@
 import { DownloadSimple } from '@phosphor-icons/react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Empty, KeyLink, SeverityTag, StatusTag, When } from '../components/ui';
 import { toCsv } from '../domain/csv';
@@ -21,10 +21,17 @@ export default function Alerts() {
   const owner = params.get('owner') ?? '';
   const text = params.get('q') ?? '';
 
+  // Navigation updates land in a transition, so two quick filter changes could both start from the
+  // same old URL. Keep the newest params in a ref so the second change builds on the first.
+  const latest = useRef(params);
+  useEffect(() => {
+    latest.current = params;
+  }, [params]);
   const set = (key: string, value: string) => {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(latest.current);
     if (value) next.set(key, value);
     else next.delete(key);
+    latest.current = next;
     setParams(next, { replace: true });
   };
 
@@ -169,7 +176,10 @@ export default function Alerts() {
             <button
               type="button"
               className="btn ghost small"
-              onClick={() => setParams(new URLSearchParams(), { replace: true })}
+              onClick={() => {
+                latest.current = new URLSearchParams();
+                setParams(latest.current, { replace: true });
+              }}
             >
               Clear filters
             </button>
@@ -235,7 +245,7 @@ export default function Alerts() {
                     <td>
                       <StatusTag status={t.status} resolution={t.resolution} />
                     </td>
-                    <td className="nowrap">{t.assignee ?? <span className="muted">Nobody</span>}</td>
+                    <td className="nowrap">{t.assignee ?? <span className="muted">Unassigned</span>}</td>
                   </tr>
                 );
               })}

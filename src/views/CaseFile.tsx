@@ -102,7 +102,7 @@ function TriagePanel({ alert }: { alert: Alert }) {
           </select>
         </label>
       </div>
-      <form onSubmit={addNote} aria-label="Case note and decision" className="triage-form">
+      <form onSubmit={addNote} aria-label="Triage decision" className="triage-form">
         <label className="stack">
           <span>Case note</span>
           <textarea

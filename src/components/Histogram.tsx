@@ -1,4 +1,4 @@
-import { DAY, formatDay, localParts } from '../domain/time';
+import { DAY, formatDateTime, formatDay, localParts } from '../domain/time';
 
 export interface Marker {
   ts: number;
@@ -11,6 +11,11 @@ export interface Marker {
  * styles, so the strict style-src CSP holds. Clicking a bar is a mouse shortcut; the day buttons
  * rendered by the caller are the keyboard route.
  */
+const isWeekend = (t: number) => {
+  const d = localParts(t).weekday;
+  return d === 'sat' || d === 'sun';
+};
+
 export function Histogram({
   start,
   bucketMs,
@@ -30,7 +35,7 @@ export function Histogram({
 }) {
   const width = 1000;
   const top = 10;
-  const axis = 22;
+  const axis = 2;
   const plot = height - axis - top;
   const max = Math.max(1, ...counts);
   const bw = width / Math.max(1, counts.length);
@@ -51,18 +56,12 @@ export function Histogram({
         role="img"
         aria-label={`${label}: ${total.toLocaleString('en-US')} events, busiest bar ${max.toLocaleString('en-US')} around ${formatDay(start + peak * bucketMs)}`}
       >
+        {dayTicks.filter(isWeekend).map((t) => (
+          <rect key={t} x={x(t)} y={top} width={x(t + DAY) - x(t)} height={plot} className="weekend-band" />
+        ))}
         <line x1={0} x2={width} y1={top + plot} y2={top + plot} className="axis" />
         {dayTicks.map((t) => (
-          <line
-            key={t}
-            x1={x(t)}
-            x2={x(t)}
-            y1={top}
-            y2={top + plot}
-            className={
-              localParts(t).weekday === 'sat' || localParts(t).weekday === 'sun' ? 'grid weekend' : 'grid'
-            }
-          />
+          <line key={t} x1={x(t)} x2={x(t)} y1={top} y2={top + plot} className="grid" />
         ))}
         {counts.map((c, i) => {
           if (c === 0) return null;
@@ -89,11 +88,16 @@ export function Histogram({
           </g>
         ))}
       </svg>
-      {dayTicks.length > 0 && (
+      {dayTicks.length > 0 ? (
         <div className="hist-days" aria-hidden="true">
           {dayTicks.map((t) => (
             <span key={t}>{formatDay(t).replace(/^(\w+) (\d+).*/, '$1 $2')}</span>
           ))}
+        </div>
+      ) : (
+        <div className="hist-days ends" aria-hidden="true">
+          <span>{formatDateTime(start)}</span>
+          <span>{formatDateTime(end)}</span>
         </div>
       )}
     </figure>

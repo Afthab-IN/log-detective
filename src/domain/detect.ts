@@ -258,8 +258,17 @@ export interface Alert {
   ips: string[];
 }
 
+/** Crockford base 32: no I, L, O or U, so an ID read aloud over the phone cannot be misheard. */
+const ID_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
 export function alertId(ruleId: string, key: string, firstEventId: number): string {
-  return `AL-${hashString(`${ruleId}|${key}|${firstEventId}`).toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
+  let h = hashString(`${ruleId}|${key}|${firstEventId}`);
+  let out = '';
+  for (let i = 0; i < 6; i++) {
+    out = (ID_ALPHABET[h % 32] as string) + out;
+    h = Math.floor(h / 32);
+  }
+  return `AL-${out}`;
 }
 
 function summarize(rule: Rule, hit: Hit): string {

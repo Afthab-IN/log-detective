@@ -91,7 +91,7 @@ const APPS: Record<string, readonly (readonly [string, number])[]> = {
 
 /** Typical file events per working day, by department. */
 const FILE_RATE: Record<string, readonly [number, number]> = {
-  Clinical: [0, 4],
+  Clinical: [1, 5],
   'Front Desk': [1, 6],
   'Billing & Revenue Cycle': [5, 14],
   Finance: [4, 12],
@@ -186,9 +186,13 @@ function signIn(ctx: Ctx, p: StaffMember | Person, ts: number, s: Spot, extra: P
   });
 }
 
+/** Day 11 is Friday 25 December. The clinics are closed, so it looks like a weekend. */
+const CHRISTMAS = 11;
+const closedDay = (day: number) => day % 7 >= 5 || day === CHRISTMAS;
+
 function normalDay(ctx: Ctx, p: StaffMember, day: number, staff: readonly StaffMember[]): void {
   const { rng, emit } = ctx;
-  const weekend = day % 7 >= 5;
+  const weekend = closedDay(day);
   const office = officeSpot(p.location);
   const home = homeSpot(p.slot, p.home);
   const mobile = mobileSpot(p.slot, p.home);
@@ -228,7 +232,7 @@ function normalDay(ctx: Ctx, p: StaffMember, day: number, staff: readonly StaffM
     });
   }
 
-  const signIns = rng.int(3, 7);
+  const signIns = rng.int(3, 8);
   for (let i = 0; i < signIns; i++) {
     const m = i === 0 ? startMin : rng.int(startMin + 20, endMin);
     const ts = minuteTs(m);
@@ -394,7 +398,7 @@ function normalDay(ctx: Ctx, p: StaffMember, day: number, staff: readonly StaffM
 
 function vendorDay(ctx: Ctx, day: number, staff: readonly StaffMember[]): void {
   const { rng, emit } = ctx;
-  if (day % 7 >= 5 || !rng.chance(0.5)) return;
+  if (closedDay(day) || !rng.chance(0.5)) return;
   const ts = at(day, rng.int(10, 14), rng.int(0, 59), rng.int(0, 59));
   signIn(ctx, VENDOR_ACCOUNT, ts, VENDOR_OFFICE, {
     app: 'Admin center',
@@ -571,6 +575,13 @@ export function generateDataset(seed = SEED): Dataset {
     },
     (out) => {
       const s = STORY_SPOTS.fatigue;
+      // She checked mail on her phone at home earlier that evening. Not part of the attack, but it puts
+      // her in Raleigh two hours before the Frankfurt sign-in.
+      signIn(ctx, priya, at(7, 21, 37, 12), mobileSpot(priya.slot, priya.home), {
+        app: 'Mail',
+        device: priya.phone,
+        mfa: 'push_approved',
+      });
       let ts = at(7, 23, 4, 20);
       for (let i = 0; i < 15; i++) {
         const timeout = i % 4 === 3;

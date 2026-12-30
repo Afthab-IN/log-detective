@@ -238,7 +238,9 @@ export default function RuleEditor() {
                         <span className="muted mono">
                           <When ts={a.first} />
                         </span>{' '}
-                        <span className="muted">{a.eventIds.length} events</span>
+                        <span className="muted">
+                          {a.eventIds.length} event{a.eventIds.length === 1 ? '' : 's'}
+                        </span>
                       </li>
                     ))}
                     {test.alerts.length > 12 && <li className="muted">and {test.alerts.length - 12} more</li>}
