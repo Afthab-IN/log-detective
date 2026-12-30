@@ -2,7 +2,7 @@
 
 A small SIEM that runs entirely in the browser: two weeks of a clinic group's sign-in, admin, file, VPN and mail logs, twelve detection rules you can read and edit, an alert queue to triage, and six planted attacks to find.
 
-**Live demo:** https://log-detective.vercel.app
+**Live demo:** https://afthab-log-detective.vercel.app
 
 Cedarline Health is a fictional outpatient group with 9 clinics and 162 staff. Every person, address and event in the demo is made up, and the data never leaves your browser.
 
